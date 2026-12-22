@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jumia Data Visualizer</title>
+  <link rel="stylesheet" href="/static/style.css?v=4">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div>
+        <strong>Jumia</strong>
+        <span>Data Studio</span>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard">
+        <span>▦</span> Tableau de bord
+      </button>
+      <button class="nav-item" data-view="products">
+        <span>▤</span> Produits
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <div>
+        <strong>Application Docker</strong>
+        <span id="footer-status">Disponible</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">VISUALISEUR DE DONNÉES</p>
+        <h1 id="page-title">Tableau de bord</h1>
+      </div>
+      <button class="icon-button" id="refresh-button" title="Actualiser">↻</button>
+    </header>
+
+    <section id="dashboard-view" class="view active">
+      <div class="control-panel">
+        <div class="control-heading">
+          <div>
+            <p class="eyebrow">NOUVELLE COLLECTE</p>
+            <h2>Scraper Jumia Maroc</h2>
+          </div>
+          <span class="live-status" id="live-status"><i></i> Prêt</span>
+        </div>
+        <div class="scrape-controls">
+          <label>
+            Catégorie Jumia
+            <select id="category-input">
+              <option value="">Mot-clé seulement</option>
+            </select>
+          </label>
+          <label>
+            Mot-clé (facultatif)
+            <input id="query-input" type="text" placeholder="Ex: téléviseur LG">
+          </label>
+          <label>
+            Pages
+            <input id="pages-input" type="number" value="14" min="1" max="50">
+          </label>
+          <button class="secondary-button" id="sync-categories">
+            ↻ Actualiser les catégories
+          </button>
+          <button class="primary-button" id="start-button">
+            <span>▶</span> Lancer la collecte
+          </button>
+          <button class="danger-button" id="stop-button" disabled>
+            <span>■</span> Arrêter
+          </button>
+        </div>
+        <p class="category-status" id="categories-status">
+          Les catégories Jumia se chargent...
+        </p>
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-label">
+            <span id="progress-message">Initialisation...</span>
+            <strong id="progress-page">0 / 0</strong>
+          </div>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon orange">▤</div>
+          <div><span>Produits</span><strong id="stat-total">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue">↗</div>
+          <div><span>Prix moyen</span><strong id="stat-average">—</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green">⇩</div>
+          <div><span>Prix minimum</span><strong id="stat-min">—</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon purple">⇧</div>
+          <div><span>Prix maximum</span><strong id="stat-max">—</strong></div>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">RÉPARTITION</p>
+              <h3>Produits par catégorie / recherche</h3>
+            </div>
+          </div>
+          <div id="query-chart" class="bar-chart"></div>
+        </article>
+        <article class="panel activity-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ACTIVITÉ</p>
+              <h3>Dernière collecte</h3>
+            </div>
+          </div>
+          <div class="activity-state" id="activity-state">
+            <div class="activity-icon">✓</div>
+            <strong>Prêt à scraper</strong>
+            <span id="latest-date">Aucune collecte enregistrée</span>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel preview-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">APERÇU</p>
+            <h3>Produits récents</h3>
+          </div>
+          <button class="text-button" data-view-link="products">Voir tout →</button>
+        </div>
+        <div id="recent-products" class="recent-grid"></div>
+      </article>
+    </section>
+
+    <section id="products-view" class="view">
+      <div class="toolbar">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="search-input" type="search" placeholder="Rechercher un produit ou un prix">
+        </div>
+        <select id="category-filter" class="filter-select" aria-label="Filtrer par catégorie">
+          <option value="">Toutes les catégories</option>
+        </select>
+        <div class="toolbar-actions">
+          <button class="secondary-button" id="export-csv">Exporter CSV</button>
+          <button class="secondary-button" id="export-xlsx">Exporter Excel</button>
+          <button class="danger-button" id="delete-selected" disabled>Supprimer la sélection</button>
+          <button class="ghost-danger" id="delete-all">Tout supprimer</button>
+        </div>
+      </div>
+      <article class="panel table-panel">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" aria-label="Tout sélectionner"></th>
+              <th>Produit</th>
+              <th>Prix</th>
+              <th>Catégorie</th>
+              <th>Mot-clé</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-body"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state" hidden>
+          <div>▤</div>
+          <strong>Aucun produit</strong>
+          <span>Lancez une collecte pour afficher les résultats.</span>
+        </div>
+        <div class="pagination">
+          <span id="pagination-label">0 produits</span>
+          <div>
+            <button id="previous-page" class="icon-button">‹</button>
+            <span id="page-label">Page 1</span>
+            <button id="next-page" class="icon-button">›</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
